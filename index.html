@@ -244,8 +244,7 @@
     input[type="email"],
     input[type="tel"],
     input[type="number"],
-    select,
-    textarea {
+    select {
       width: 100%;
       padding: 0.65rem 0.85rem;
       font-family: inherit;
@@ -258,19 +257,13 @@
     }
 
     input:focus,
-    select:focus,
-    textarea:focus {
+    select:focus {
       outline: none;
       border-color: var(--border-focus);
       box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.12);
     }
 
-    textarea {
-      min-height: 95px;
-      resize: vertical;
-    }
-
-    /* Checkboxes y Radios */
+    /* Checkboxes */
     .options-list {
       display: flex;
       flex-direction: column;
@@ -294,8 +287,7 @@
       background-color: var(--bg-subtle);
     }
 
-    .check-item input[type="checkbox"],
-    .check-item input[type="radio"] {
+    .check-item input[type="checkbox"] {
       width: 17px;
       height: 17px;
       margin-top: 0.18rem;
@@ -315,17 +307,6 @@
       border-color: var(--primary);
       background-color: #f4f7fc;
       font-weight: 500;
-    }
-
-    .other-input-wrap {
-      margin-top: 0.35rem;
-      margin-bottom: 0.4rem;
-      margin-left: 1.75rem;
-      display: none;
-    }
-
-    .other-input-wrap.visible {
-      display: block;
     }
 
     /* Carga de archivo por evento */
@@ -527,9 +508,6 @@
       .form-header h1 {
         font-size: 1.45rem;
       }
-      .other-input-wrap {
-        margin-left: 0.75rem;
-      }
     }
   </style>
 </head>
@@ -626,34 +604,6 @@
           <div class="empty-events-notice">
             Seleccione uno o más eventos en la <strong>Sección 2</strong> para adjuntar su carta propuesta correspondiente.
           </div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 4 -->
-      <section class="form-section">
-        <h2 class="section-title">Sección 4. Condiciones y Observaciones</h2>
-
-        <div class="field-group">
-          <label class="field-label">1. ¿El apoyo ofrecido está sujeto a alguna condición o disponibilidad? <span class="req">*</span></label>
-          <div class="options-list" style="flex-direction: row; gap: 1.5rem;">
-            <label class="check-item">
-              <input type="radio" name="sujeto_condicion" value="Sí" required />
-              <span>Sí</span>
-            </label>
-            <label class="check-item">
-              <input type="radio" name="sujeto_condicion" value="No" required />
-              <span>No</span>
-            </label>
-          </div>
-          <div id="condicionDetalleWrap" class="other-input-wrap" style="margin-left: 0; margin-top: 0.75rem;">
-            <label class="field-label" for="condicion_detalle" style="font-weight: 500; font-size: 0.88rem;">Especifique las condiciones o disponibilidad:</label>
-            <textarea id="condicion_detalle" name="condicion_detalle" placeholder="Indique fechas blackout, ocupación mínima, vigencia u otras condiciones..."></textarea>
-          </div>
-        </div>
-
-        <div class="field-group" style="margin-top: 1.25rem;">
-          <label class="field-label" for="comentarios_adicionales">2. Comentarios o propuestas adicionales del hotel</label>
-          <textarea id="comentarios_adicionales" name="comentarios_adicionales" placeholder="Escriba aquí cualquier comentario o propuesta de valor adicional..."></textarea>
         </div>
 
         <div class="closing-message">
@@ -756,21 +706,6 @@
       }
     });
 
-    document.querySelectorAll('input[name="sujeto_condicion"]').forEach(radio => {
-      radio.addEventListener("change", (e) => {
-        const wrap = document.getElementById("condicionDetalleWrap");
-        const textarea = document.getElementById("condicion_detalle");
-        if (e.target.value === "Sí" && e.target.checked) {
-          wrap.classList.add("visible");
-          textarea.setAttribute("required", "required");
-        } else {
-          wrap.classList.remove("visible");
-          textarea.removeAttribute("required");
-          textarea.value = "";
-        }
-      });
-    });
-
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -838,14 +773,7 @@
           });
         }
 
-        const radioCondicion = document.querySelector('input[name="sujeto_condicion"]:checked');
-        const condiciones = {
-          sujeto_condicion: radioCondicion ? radioCondicion.value : "",
-          condicion_detalle: document.getElementById("condicion_detalle").value.trim(),
-          comentarios_adicionales: document.getElementById("comentarios_adicionales").value.trim()
-        };
-
-        const payload = { general, eventos, condiciones, archivos };
+        const payload = { general, eventos, archivos };
 
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -864,7 +792,6 @@
             Seleccione uno o más eventos en la <strong>Sección 2</strong> para adjuntar su carta propuesta correspondiente.
           </div>
         `;
-        document.getElementById("condicionDetalleWrap").classList.remove("visible");
 
       } catch (err) {
         console.error("Error enviando formulario:", err);
