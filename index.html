@@ -244,7 +244,8 @@
     input[type="email"],
     input[type="tel"],
     input[type="number"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 0.65rem 0.85rem;
       font-family: inherit;
@@ -257,10 +258,16 @@
     }
 
     input:focus,
-    select:focus {
+    select:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--border-focus);
       box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.12);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
     }
 
     /* Checkboxes */
@@ -606,6 +613,11 @@
           </div>
         </div>
 
+        <div class="field-group" style="margin-top: 1.75rem;">
+          <label class="field-label" for="comentarios_adicionales">Comentarios o propuestas adicionales del hotel</label>
+          <textarea id="comentarios_adicionales" name="comentarios_adicionales" placeholder="Escriba aquí cualquier comentario o propuesta de valor adicional..."></textarea>
+        </div>
+
         <div class="closing-message">
           Gracias por su disposición e interés en generar alianzas que fortalezcan la oferta de hospedaje y la atracción de eventos a Monterrey.
           <strong>OCV Monterrey</strong>
@@ -773,7 +785,9 @@
           });
         }
 
-        const payload = { general, eventos, archivos };
+        const comentarios_adicionales = document.getElementById("comentarios_adicionales").value.trim();
+
+        const payload = { general, eventos, comentarios_adicionales, archivos };
 
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
