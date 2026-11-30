@@ -244,7 +244,6 @@
     input[type="email"],
     input[type="tel"],
     input[type="number"],
-    input[type="date"],
     select,
     textarea {
       width: 100%;
@@ -327,62 +326,6 @@
 
     .other-input-wrap.visible {
       display: block;
-    }
-
-    /* Barra deslizante de porcentaje */
-    .range-slider-box {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      background-color: var(--bg-subtle);
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .range-slider-box input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary);
-      cursor: pointer;
-      height: 6px;
-    }
-
-    .range-value-badge {
-      min-width: 58px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: #ffffff;
-      background-color: var(--primary);
-      padding: 0.3rem 0.6rem;
-      border-radius: 6px;
-    }
-
-    /* Selector de rango de fechas con calendario */
-    .date-range-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.75rem;
-      background-color: var(--bg-subtle);
-      padding: 0.75rem;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .date-range-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .date-range-item span {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .date-range-item.full-span {
-      grid-column: 1 / -1;
     }
 
     /* Carga de archivo por evento */
@@ -483,18 +426,6 @@
       display: none;
     }
 
-    .sub-block {
-      margin-bottom: 1.75rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .sub-block:last-child {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
     .sub-block-title {
       font-size: 0.98rem;
       font-weight: 700;
@@ -503,14 +434,6 @@
       background: #f1f5f9;
       padding: 0.45rem 0.75rem;
       border-radius: 6px;
-    }
-
-    .question-block {
-      margin-bottom: 1.25rem;
-    }
-
-    .question-block:last-child {
-      margin-bottom: 0;
     }
 
     .question-title {
@@ -598,8 +521,7 @@
       form {
         padding: 1.5rem 1.25rem;
       }
-      .grid-2,
-      .date-range-grid {
+      .grid-2 {
         grid-template-columns: 1fr;
       }
       .form-header h1 {
@@ -698,11 +620,11 @@
       <!-- SECCIÓN 3 -->
       <section class="form-section">
         <h2 class="section-title">Sección 3. Propuesta de Colaboración por Evento</h2>
-        <p class="section-desc">Contestar esta sección por cada evento seleccionado en el paso anterior.</p>
+        <p class="section-desc">Adjunte la carta propuesta correspondiente a cada evento seleccionado en el paso anterior.</p>
 
         <div id="dynamicEventsContainer">
           <div class="empty-events-notice">
-            Seleccione uno o más eventos en la <strong>Sección 2</strong> para desplegar las opciones de propuesta de colaboración correspondientes.
+            Seleccione uno o más eventos en la <strong>Sección 2</strong> para adjuntar su carta propuesta correspondiente.
           </div>
         </div>
       </section>
@@ -783,85 +705,6 @@
       eventsSelectorList.appendChild(label);
     });
 
-    function renderCheckboxGroup(eventId, groupName, options, mode = "other_only") {
-      const itemsHtml = options.map((opt, idx) => {
-        const labelText = typeof opt === "string" ? opt : opt.label;
-        const inputType = typeof opt === "object" && opt.type ? opt.type : "text";
-        const placeholder = typeof opt === "object" && opt.placeholder ? opt.placeholder : "Especifique...";
-        const wrapId = `${eventId}_${groupName}_item_${idx}`;
-
-        let shouldHaveInput = false;
-        if (mode === "all_inputs") {
-          shouldHaveInput = true;
-        } else if (mode === "other_only" && labelText === "Otro.") {
-          shouldHaveInput = true;
-        }
-
-        const toggleAttr = shouldHaveInput ? `data-toggle-target="${wrapId}"` : "";
-
-        let fieldHtml = "";
-        if (shouldHaveInput) {
-          if (inputType === "yesno") {
-            fieldHtml = `
-              <div id="${wrapId}" class="other-input-wrap">
-                <select name="propuestas[${eventId}][${groupName}_detalle][${idx}]">
-                  <option value="">Seleccione una opción...</option>
-                  <option value="Sí">Sí</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
-            `;
-          } else if (inputType === "percentage") {
-            fieldHtml = `
-              <div id="${wrapId}" class="other-input-wrap">
-                <div class="range-slider-box">
-                  <input type="range" min="0" max="100" step="1" value="0" name="propuestas[${eventId}][${groupName}_detalle][${idx}]" />
-                  <span class="range-value-badge">0%</span>
-                </div>
-              </div>
-            `;
-          } else if (inputType === "daterange" || inputType === "daterange_time") {
-            fieldHtml = `
-              <div id="${wrapId}" class="other-input-wrap">
-                <div class="date-range-grid">
-                  <div class="date-range-item">
-                    <span>Fecha inicial (Del):</span>
-                    <input type="date" name="propuestas[${eventId}][${groupName}_detalle][${idx}][inicio]" />
-                  </div>
-                  <div class="date-range-item">
-                    <span>Fecha final (Al):</span>
-                    <input type="date" name="propuestas[${eventId}][${groupName}_detalle][${idx}][fin]" />
-                  </div>
-                  ${inputType === "daterange_time" ? `
-                    <div class="date-range-item full-span">
-                      <span>Horarios disponibles:</span>
-                      <input type="text" name="propuestas[${eventId}][${groupName}_detalle][${idx}][horario]" placeholder="Ej. De 8:00 a 18:00 hrs" />
-                    </div>
-                  ` : ""}
-                </div>
-              </div>
-            `;
-          } else {
-            fieldHtml = `
-              <div id="${wrapId}" class="other-input-wrap">
-                <input type="text" name="propuestas[${eventId}][${groupName}_detalle][${idx}]" placeholder="${placeholder}" />
-              </div>
-            `;
-          }
-        }
-
-        return `
-          <label class="check-item">
-            <input type="checkbox" name="propuestas[${eventId}][${groupName}][]" value="${labelText}" ${toggleAttr} />
-            <span>${labelText}</span>
-          </label>
-          ${fieldHtml}
-        `;
-      }).join("");
-
-      return `<div class="options-list" data-group-name="${groupName}">${itemsHtml}</div>`;
-    }
-
     function createEventProposalCard(ev) {
       const card = document.createElement("div");
       card.className = "event-proposal-card";
@@ -875,105 +718,12 @@
           <span class="toggle-badge">Mostrar / Ocultar</span>
         </div>
         <div class="event-proposal-body">
-
-          <div class="sub-block">
-            <div class="sub-block-title">CARTA PROPUESTA</div>
-
-            <div class="question-block">
-              <label class="question-title" for="carta_${ev.id}" style="display: block;">Adjunta la carta propuesta</label>
-              <div class="file-upload-box">
-                <input type="file" id="carta_${ev.id}" name="propuestas[${ev.id}][carta_propuesta]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
-                <span class="file-hint">Formatos permitidos: PDF, Word (.doc, .docx) o imagen (JPG, PNG).</span>
-              </div>
-            </div>
+          <div class="sub-block-title">CARTA PROPUESTA</div>
+          <label class="question-title" for="carta_${ev.id}" style="display: block;">Adjunta la carta propuesta</label>
+          <div class="file-upload-box">
+            <input type="file" id="carta_${ev.id}" name="propuestas[${ev.id}][carta_propuesta]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+            <span class="file-hint">Formatos permitidos: PDF, Word (.doc, .docx) o imagen (JPG, PNG).</span>
           </div>
-
-          <div class="sub-block">
-            <div class="sub-block-title">A. APOYO EN HOSPEDAJE</div>
-
-            <div class="question-block">
-              <div class="question-title">1. ¿Qué tipo de apoyo podría ofrecer el hotel?</div>
-              ${renderCheckboxGroup(ev.id, "tipo_apoyo", [
-                "Habitaciones en cortesía (patrocinio).",
-                "Tarifa preferencial para participantes.",
-                "Tarifa preferencial para staff y talento.",
-                "Descuento especial para grupos.",
-                "Apoyo parcial en hospedaje.",
-                "Otro."
-              ], "other_only")}
-            </div>
-
-            <div class="question-block">
-              <div class="question-title">2. En caso de ofrecer habitaciones en cortesía:</div>
-              ${renderCheckboxGroup(ev.id, "cortesia_detalles", [
-                { label: "Tipo de habitación disponible.", placeholder: "Ej. Sencilla, Doble, Suite..." },
-                { label: "Número de habitaciones que podría otorgar.", placeholder: "Ej. 5 habitaciones" },
-                { label: "Número de noches disponibles.", placeholder: "Ej. 3 noches" },
-                { label: "Fechas de disponibilidad.", type: "daterange" },
-                { label: "¿El apoyo contempla desayuno?", type: "yesno" },
-                { label: "¿Existen condiciones o restricciones?", placeholder: "Indique condiciones o restricciones..." }
-              ], "all_inputs")}
-            </div>
-
-            <div class="question-block">
-              <div class="question-title">3. En caso de ofrecer tarifas preferenciales:</div>
-              ${renderCheckboxGroup(ev.id, "tarifas_detalles", [
-                { label: "Tipo de habitación.", placeholder: "Ej. Estándar sencilla / doble" },
-                { label: "Tarifa pública.", placeholder: "Ej. $2,500 MXN + impuestos" },
-                { label: "Tarifa preferencial ofrecida.", placeholder: "Ej. $1,850 MXN + impuestos" },
-                { label: "Porcentaje de descuento.", type: "percentage" },
-                { label: "Vigencia de la tarifa.", type: "daterange" },
-                { label: "¿La tarifa incluye desayuno?", type: "yesno" },
-                { label: "¿Aplica para participantes, acompañantes, staff o todos?", placeholder: "Especifique a quién aplica..." }
-              ], "all_inputs")}
-            </div>
-          </div>
-
-          <div class="sub-block">
-            <div class="sub-block-title">B. ESPACIOS E INSTALACIONES</div>
-
-            <div class="question-block">
-              <div class="question-title">4. ¿El hotel cuenta con espacios que podría facilitar para actividades relacionadas con el evento?</div>
-              ${renderCheckboxGroup(ev.id, "espacios_tipos", [
-                "Salones de reuniones.",
-                "Salones para conferencias o plenarias.",
-                "Espacios para talleres o actividades.",
-                "Terrazas o áreas al aire libre.",
-                "Áreas comerciales o de exhibición.",
-                "Otro."
-              ], "other_only")}
-            </div>
-
-            <div class="question-block">
-              <div class="question-title">5. En caso de contar con disponibilidad:</div>
-              ${renderCheckboxGroup(ev.id, "espacios_disponibilidad", [
-                { label: "Nombre o tipo de espacio.", placeholder: "Ej. Salón Monterrey / Terraza Norte" },
-                { label: "Capacidad máxima.", placeholder: "Ej. 120 personas en montaje auditorio" },
-                { label: "Fechas y horarios disponibles.", type: "daterange_time" },
-                { label: "¿Se ofrecería en cortesía o con tarifa preferencial?", placeholder: "Ej. En cortesía / Tarifa preferencial de $..." },
-                { label: "¿Incluye mobiliario y equipo audiovisual?", placeholder: "Especifique qué incluye..." },
-                { label: "Condiciones de uso.", placeholder: "Indique condiciones de uso del espacio..." }
-              ], "all_inputs")}
-            </div>
-          </div>
-
-          <div class="sub-block">
-            <div class="sub-block-title">C. BENEFICIOS ADICIONALES</div>
-
-            <div class="question-block">
-              <div class="question-title">6. ¿Qué otros beneficios podría ofrecer el hotel?</div>
-              ${renderCheckboxGroup(ev.id, "beneficios_adicionales", [
-                "Descuentos en alimentos y bebidas.",
-                "Coffee breaks.",
-                "Descuentos en restaurantes.",
-                "Estacionamiento.",
-                "Salas de juntas.",
-                "Transporte.",
-                "Otro."
-              ], "other_only")}
-            </div>
-          </div>
-
         </div>
       `;
 
@@ -999,50 +749,9 @@
         if (dynamicEventsContainer.children.length === 0) {
           dynamicEventsContainer.innerHTML = `
             <div class="empty-events-notice">
-              Seleccione uno o más eventos en la <strong>Sección 2</strong> para desplegar las opciones de propuesta de colaboración correspondientes.
+              Seleccione uno o más eventos en la <strong>Sección 2</strong> para adjuntar su carta propuesta correspondiente.
             </div>
           `;
-        }
-      }
-    });
-
-    // Actualizar etiqueta visual de porcentaje en tiempo real al arrastrar la barra
-    dynamicEventsContainer.addEventListener("input", (e) => {
-      if (e.target.type === "range") {
-        const badge = e.target.parentElement.querySelector(".range-value-badge");
-        if (badge) badge.textContent = `${e.target.value}%`;
-      }
-    });
-
-    dynamicEventsContainer.addEventListener("change", (e) => {
-      if (e.target.type === "date" && e.target.name.endsWith("[inicio]")) {
-        const grid = e.target.closest(".date-range-grid");
-        const endInput = grid ? grid.querySelector('input[name$="[fin]"]') : null;
-        if (endInput) {
-          endInput.min = e.target.value;
-          if (endInput.value && endInput.value < e.target.value) {
-            endInput.value = e.target.value;
-          }
-        }
-        return;
-      }
-
-      const targetId = e.target.dataset.toggleTarget;
-      if (!targetId) return;
-      const wrap = document.getElementById(targetId);
-      if (wrap) {
-        wrap.classList.toggle("visible", e.target.checked);
-        if (!e.target.checked) {
-          wrap.querySelectorAll("input, select").forEach(inp => {
-            if (inp.type === "range") {
-              inp.value = "0";
-              const badge = wrap.querySelector(".range-value-badge");
-              if (badge) badge.textContent = "0%";
-            } else {
-              inp.value = "";
-            }
-            if (inp.type === "date") inp.removeAttribute("min");
-          });
         }
       }
     });
@@ -1072,53 +781,6 @@
         reader.onerror = (error) => reject(error);
         reader.readAsDataURL(file);
       });
-    }
-
-    function extraerGrupoEvento(card, groupName) {
-      const groupContainer = card.querySelector(`.options-list[data-group-name="${groupName}"]`);
-      if (!groupContainer) return [];
-
-      const resultados = [];
-      const checkboxes = groupContainer.querySelectorAll('input[type="checkbox"]');
-
-      checkboxes.forEach(cb => {
-        if (!cb.checked) return;
-
-        let detalle = "";
-        const targetId = cb.dataset.toggleTarget;
-        if (targetId) {
-          const wrap = document.getElementById(targetId);
-          if (wrap) {
-            const inicio = wrap.querySelector('input[name$="[inicio]"]');
-            const fin = wrap.querySelector('input[name$="[fin]"]');
-            const horario = wrap.querySelector('input[name$="[horario]"]');
-            const selectEl = wrap.querySelector("select");
-            const rangeEl = wrap.querySelector('input[type="range"]');
-            const texto = wrap.querySelector('input[type="text"]:not([name$="[horario]"])');
-
-            if (inicio || fin) {
-              const partes = [];
-              if (inicio && inicio.value) partes.push(`Del ${inicio.value}`);
-              if (fin && fin.value) partes.push(`al ${fin.value}`);
-              if (horario && horario.value) partes.push(`Horario: ${horario.value}`);
-              detalle = partes.join(" ");
-            } else if (selectEl && selectEl.value !== "") {
-              detalle = selectEl.value;
-            } else if (rangeEl) {
-              detalle = `${rangeEl.value}%`;
-            } else if (texto && texto.value.trim() !== "") {
-              detalle = texto.value.trim();
-            }
-          }
-        }
-
-        resultados.push({
-          opcion: cb.value,
-          detalle: detalle
-        });
-      });
-
-      return resultados;
     }
 
     document.getElementById("ocvForm").addEventListener("submit", async (e) => {
@@ -1172,13 +834,7 @@
           eventos.push({
             id: eventId,
             nombre: eventName,
-            archivo_nombre: archivoNombre,
-            tipo_apoyo: extraerGrupoEvento(card, "tipo_apoyo"),
-            cortesia_detalles: extraerGrupoEvento(card, "cortesia_detalles"),
-            tarifas_detalles: extraerGrupoEvento(card, "tarifas_detalles"),
-            espacios_tipos: extraerGrupoEvento(card, "espacios_tipos"),
-            espacios_disponibilidad: extraerGrupoEvento(card, "espacios_disponibilidad"),
-            beneficios_adicionales: extraerGrupoEvento(card, "beneficios_adicionales")
+            archivo_nombre: archivoNombre
           });
         }
 
@@ -1205,7 +861,7 @@
         e.target.reset();
         dynamicEventsContainer.innerHTML = `
           <div class="empty-events-notice">
-            Seleccione uno o más eventos en la <strong>Sección 2</strong> para desplegar las opciones de propuesta de colaboración correspondientes.
+            Seleccione uno o más eventos en la <strong>Sección 2</strong> para adjuntar su carta propuesta correspondiente.
           </div>
         `;
         document.getElementById("condicionDetalleWrap").classList.remove("visible");
